@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SessionVault — Session Architecture &amp; Cookie Console</title>
+  <link rel="stylesheet" href="dashboard.css" />
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Left Navigation Rail -->
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <div>
+            <div class="brand-title">SessionVault</div>
+            <div class="brand-sub mono">MV3 Direct Vault</div>
+          </div>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Primary Navigation">
+        <button class="nav-item active" data-view="overview">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          <span>Overview &amp; Profiles</span>
+        </button>
+        <button class="nav-item" data-view="sessions">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          <span>Saved Sessions</span>
+        </button>
+        <button class="nav-item" data-view="cookies">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="8" cy="9" r="1"/><circle cx="15" cy="8" r="1"/><circle cx="11" cy="15" r="1"/></svg>
+          <span>Cookie Inventory</span>
+        </button>
+        <button class="nav-item" data-view="compatibility">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 12l2 2 4-4"/><path d="M21 12c0 4.97-4.03 9-9 9s-9-4.03-9-9 4.03-9 9-9 9 4.03 9 9z"/></svg>
+          <span>Compatibility Matrix</span>
+        </button>
+        <button class="nav-item" data-view="security">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Export, Permissions &amp; Log</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="vault-status-box">
+          <span class="muted">Storage Mode</span>
+          <span class="pill pill-accent">Direct JSON</span>
+        </div>
+        <div class="sidebar-footer-actions">
+          <button id="btn-dash-theme" class="btn btn-subtle btn-sm col-span-2">Toggle Theme</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-area">
+      <header class="main-header">
+        <div>
+          <h1 id="page-title">Authentication Profiles &amp; Overview</h1>
+          <p id="page-subtitle" class="muted">Local detection, unencrypted Chrome cookie JSON export, and verified session restoration.</p>
+        </div>
+        <div class="header-actions">
+          <button id="btn-discover-all" class="btn btn-secondary">Scan Open &amp; Closed Sessions</button>
+          <button id="btn-open-inspect-modal" class="btn btn-secondary">Inspect Website</button>
+          <button id="btn-quick-capture-open" class="btn btn-primary">Quick Capture</button>
+        </div>
+      </header>
+
+      <div id="dash-banner" class="banner hidden" role="status"></div>
+
+      <!-- Workspace Content -->
+      <div id="dash-content">
+        <!-- View: Overview & Profiles -->
+        <section id="view-overview" class="view-section">
+          <div class="kpi-grid">
+            <div class="card kpi-card">
+              <span class="kpi-label">Total Saved Websites</span>
+              <span id="kpi-sites" class="kpi-value mono">0</span>
+            </div>
+            <div class="card kpi-card">
+              <span class="kpi-label">Active Saved Profiles</span>
+              <span id="kpi-active" class="kpi-value mono">0</span>
+            </div>
+            <div class="card kpi-card">
+              <span class="kpi-label">Expired Sessions</span>
+              <span id="kpi-expired" class="kpi-value mono">0</span>
+            </div>
+            <div class="card kpi-card">
+              <span class="kpi-label">Last Capture / Activity</span>
+              <span id="kpi-sync" class="kpi-value kpi-value-sm">—</span>
+            </div>
+          </div>
+
+          <div class="split-workspace">
+            <!-- Left Column: Profiles Table & Open Tabs -->
+            <div class="stack">
+              <div class="card">
+                <div class="card-toolbar">
+                  <div class="toolbar-left">
+                    <h2>Website Profiles</h2>
+                  </div>
+                  <div class="toolbar-controls">
+                    <button id="btn-save-all-discovered" class="btn btn-primary btn-sm">Save All Active</button>
+                    <input id="search-profiles" type="text" class="input-compact" placeholder="Filter domain or auth type..." />
+                    <select id="filter-status" class="select-compact">
+                      <option value="all">All states</option>
+                      <option value="restoration_verified">Restoration verified</option>
+                      <option value="preservation_supported">Preservation supported</option>
+                      <option value="detected">Detected</option>
+                      <option value="restoration_attempted">Restoration attempted</option>
+                      <option value="session_expired_or_revoked">Expired / revoked</option>
+                      <option value="preservation_unsupported">Unsupported</option>
+                      <option value="unknown">Unknown</option>
+                    </select>
+                  </div>
+                </div>
+                <div id="profiles-list-wrap" class="table-wrap"></div>
+              </div>
+
+              <div class="card">
+                <div class="card-toolbar">
+                  <h2>Open Browser Tabs (<span id="open-tabs-count" class="mono">0</span>)</h2>
+                  <div class="button-row">
+                    <button id="btn-scan-open-tabs" class="btn btn-secondary btn-sm">Scan Open &amp; Closed</button>
+                    <button id="btn-refresh-tabs" class="btn btn-subtle btn-sm">Refresh Tabs</button>
+                  </div>
+                </div>
+                <div id="open-tabs-wrap" class="tabs-grid"></div>
+              </div>
+            </div>
+
+            <!-- Right Column: Selected Website Profile Inspector -->
+            <aside id="profile-detail-pane" class="card detail-pane">
+              <div id="profile-detail-empty" class="empty-state">
+                <p>Select a website profile to inspect detected mechanisms, cookie flags, storage analysis, compatibility notes, and raw cookie JSON snapshots.</p>
+              </div>
+              <div id="profile-detail-body" class="hidden"></div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- View: Saved Sessions -->
+        <section id="view-sessions" class="view-section hidden">
+          <div class="card">
+            <div class="card-toolbar">
+              <h2>All Saved Session Snapshots &amp; Cookies</h2>
+              <div class="button-row">
+                <button id="btn-sessions-export-all-cookies" class="btn btn-secondary btn-sm">Export All Cookies (.txt)</button>
+                <span id="sessions-count-badge" class="pill pill-neutral mono">0 snapshots</span>
+              </div>
+            </div>
+            <div id="all-sessions-wrap" class="table-wrap"></div>
+          </div>
+        </section>
+
+        <!-- View: Structured Cookie Inventory -->
+        <section id="view-cookies" class="view-section hidden">
+          <div class="cookie-kpi-grid">
+            <div class="card kpi-card">
+              <span class="kpi-label">Saved Cookie Records</span>
+              <span id="cookie-kpi-total" class="kpi-value mono">0</span>
+            </div>
+            <div class="card kpi-card">
+              <span class="kpi-label">Websites</span>
+              <span id="cookie-kpi-sites" class="kpi-value mono">0</span>
+            </div>
+            <div class="card kpi-card">
+              <span class="kpi-label">Secure</span>
+              <span id="cookie-kpi-secure" class="kpi-value mono">0</span>
+            </div>
+            <div class="card kpi-card">
+              <span class="kpi-label">HttpOnly</span>
+              <span id="cookie-kpi-httponly" class="kpi-value mono">0</span>
+            </div>
+            <div class="card kpi-card">
+              <span class="kpi-label">Session Scoped</span>
+              <span id="cookie-kpi-session" class="kpi-value mono">0</span>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-toolbar">
+              <div>
+                <h2>Structured Cookie Records</h2>
+                <p class="muted text-xs">Local snapshot values stay on this PC. Only cookie metadata is sent to the configured admin server when you start a scan.</p>
+              </div>
+              <div class="toolbar-controls cookie-toolbar">
+                <input id="search-cookies" type="text" class="input-compact" placeholder="Search domain, name, or path..." aria-label="Search cookie records" />
+                <select id="filter-cookies" class="select-compact" aria-label="Filter cookie records">
+                  <option value="all">All cookies</option>
+                  <option value="secure">Secure</option>
+                  <option value="httponly">HttpOnly</option>
+                  <option value="session">Session scoped</option>
+                  <option value="persistent">Persistent</option>
+                  <option value="expired">Expired</option>
+                </select>
+                <button id="btn-cookie-scan" class="btn btn-primary btn-sm">Scan &amp; Send Metadata</button>
+                <button id="btn-refresh-cookies" class="btn btn-subtle btn-sm">Refresh</button>
+              </div>
+            </div>
+            <div id="cookie-inventory-wrap" class="table-wrap"></div>
+          </div>
+        </section>
+
+        <!-- View: Compatibility Matrix -->
+        <section id="view-compatibility" class="view-section hidden">
+          <div class="card">
+            <div class="card-toolbar">
+              <h2>Website Authentication Compatibility Matrix</h2>
+              <span class="muted">Deterministic behavior tracking &amp; server policy observations</span>
+            </div>
+            <div id="compatibility-wrap" class="table-wrap"></div>
+          </div>
+        </section>
+
+        <!-- View: Export, Import, Permissions & Audit Log -->
+        <section id="view-security" class="view-section hidden">
+          <div class="two-col-grid">
+            <div class="card stack">
+              <h2>Direct Cookie JSON Export &amp; Import</h2>
+              <p class="muted">Export unencrypted Chrome cookie arrays matching <span class="mono">cookies.txt</span> schema (<span class="mono">url</span>, <span class="mono">domain</span>, <span class="mono">name</span>, <span class="mono">value</span>, <span class="mono">hostOnly</span>, <span class="mono">path</span>, <span class="mono">secure</span>, <span class="mono">httpOnly</span>, <span class="mono">sameSite</span>, <span class="mono">session</span>, <span class="mono">expirationDate</span>) ready for standard cookie importer extensions.</p>
+              <div class="button-row">
+                <button id="btn-export-cookies-all" class="btn btn-primary">Export Saved Cookies (.txt)</button>
+                <button id="btn-copy-cookies-all" class="btn btn-secondary">Copy Saved Cookies</button>
+              </div>
+              <hr class="divider" />
+              <h3>Full Profile + Session Backup</h3>
+              <p class="muted">Export or import complete profiles, cookies, and storage entries as plain text (.txt).</p>
+              <div class="button-row">
+                <button id="btn-export-backup" class="btn btn-secondary">Export Full Backup (.txt)</button>
+                <label class="btn btn-secondary file-btn">
+                  <span>Import Cookies / Backup (.txt)</span>
+                  <input id="input-import-file" type="file" accept=".txt,.text,.json" class="hidden" />
+                </label>
+              </div>
+              <div id="backup-preview-box" class="subcard hidden"></div>
+            </div>
+
+            <div class="card stack">
+              <h2>Moderator Dashboard Connection</h2>
+              <p class="muted">For a local install, leave the base URL blank and the extension will detect SessionVault at its standard XAMPP or Laravel development-server address. A bearer token is still required. Hosted servers need an explicit HTTPS URL. The extension checks in every minute while the browser is running. Cookie values and browser-storage values are never sent; metadata is sent only when you click <strong>Scan &amp; Send Metadata</strong>.</p>
+              <div class="two-col-grid">
+                <label class="field">
+                  <span>Admin site base URL (optional for localhost)</span>
+                  <input id="moderator-server-url" type="url" placeholder="Leave blank to detect localhost" autocomplete="url" />
+                </label>
+                <label class="field">
+                  <span>Metadata API token</span>
+                  <input id="moderator-api-token" type="password" placeholder="Paste the one-time token from setup" autocomplete="off" />
+                </label>
+              </div>
+              <label class="field">
+                <span>Device label (optional, e.g. Travel laptop)</span>
+                <input id="moderator-device-label" type="text" maxlength="80" placeholder="SessionVault device" autocomplete="off" />
+              </label>
+              <div class="button-row">
+                <button id="btn-save-moderator-config" class="btn btn-secondary">Detect / Save Connection</button>
+                <span id="moderator-config-status" class="muted text-115" role="status">Not configured</span>
+              </div>
+            </div>
+
+            <div class="card stack">
+              <div class="card-toolbar mb-0">
+                <h2>Granted Host Permissions</h2>
+                <button id="btn-refresh-perms" class="btn btn-subtle btn-sm">Refresh</button>
+              </div>
+              <p class="muted">Active Chrome host permissions covering open tabs and stored closed-tab cookie sessions.</p>
+              <div id="permissions-list-wrap" class="table-wrap"></div>
+            </div>
+          </div>
+
+          <div class="card stack">
+            <div class="card-toolbar mb-0">
+              <h2>Local Activity Log</h2>
+              <button id="btn-clear-audit" class="btn btn-subtle btn-sm">Clear Log</button>
+            </div>
+            <div id="audit-log-wrap" class="table-wrap"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Reusable Confirmation & JSON Viewer Modal -->
+  <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div id="modal-card" class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-title">Confirm Action</h3>
+      </div>
+      <div class="modal-body">
+        <p id="modal-description" class="muted"></p>
+        <div id="modal-fields" class="form-stack"></div>
+      </div>
+      <div class="modal-footer">
+        <button id="modal-cancel" class="btn btn-subtle">Close</button>
+        <button id="modal-confirm" class="btn btn-primary">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="dashboard.js"></script>
+</body>
+</html>

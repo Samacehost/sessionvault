@@ -1,0 +1,7 @@
+.env
+moderator-app/.env
+moderator-app/database/database.sqlite
+moderator-app/storage/logs/*.log
+node_modules/
+.DS_Store
+Thumbs.db

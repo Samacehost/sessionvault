@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SessionVault</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="popup-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">SessionVault</span>
+        <span class="pill pill-accent">Direct JSON</span>
+      </div>
+      <div class="topbar-actions">
+        <button id="btn-theme" class="icon-btn" title="Toggle light/dark theme" aria-label="Toggle theme">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+        <button id="btn-open-dashboard" class="btn btn-subtle btn-sm">Dashboard</button>
+      </div>
+    </header>
+
+    <div id="status-banner" class="banner hidden" role="status"></div>
+
+    <!-- Main Active Site Workspace -->
+    <main id="workspace" class="stack">
+      <section class="panel">
+        <label id="open-tab-picker" class="field hidden">
+          <span class="field-label">Active / Open Sessions</span>
+          <select id="open-tab-select" class="select"></select>
+        </label>
+
+        <div class="site-row">
+          <div id="site-avatar" class="site-avatar">?</div>
+          <div class="site-meta">
+            <div id="site-domain" class="site-domain">No inspectable tab</div>
+            <div id="site-origin" class="site-origin mono muted">—</div>
+          </div>
+          <span id="permission-pill" class="pill pill-neutral">Checking</span>
+        </div>
+
+        <div id="profile-summary" class="profile-summary hidden">
+          <div class="kv-grid">
+            <div class="kv">
+              <span class="kv-label">Assessment</span>
+              <span id="summary-assessment" class="kv-value">—</span>
+            </div>
+            <div class="kv">
+              <span class="kv-label">Confidence</span>
+              <span id="summary-confidence" class="kv-value">—</span>
+            </div>
+            <div class="kv">
+              <span class="kv-label">State</span>
+              <span id="summary-lifecycle" class="kv-value">—</span>
+            </div>
+            <div class="kv">
+              <span class="kv-label">Saved Snapshots</span>
+              <span id="summary-sessions" class="kv-value mono">0</span>
+            </div>
+          </div>
+
+          <div id="mechanisms-wrap" class="chips-wrap"></div>
+
+          <div id="capabilities-compact" class="capabilities-list"></div>
+        </div>
+
+        <div id="uninspected-note" class="empty-note hidden">
+          Grant optional site permission to analyze authentication mechanisms, cookies, storage, and restoration compatibility.
+        </div>
+
+        <div class="action-grid">
+          <button id="btn-inspect" class="btn btn-secondary">Inspect Site</button>
+          <button id="btn-capture" class="btn btn-primary" disabled>Save Session</button>
+        </div>
+
+        <div class="action-grid">
+          <button id="btn-popup-scan-all" class="btn btn-subtle btn-sm">Scan Open &amp; Closed</button>
+        </div>
+
+        <div id="restore-box" class="restore-box hidden">
+          <div class="stack">
+            <div class="restore-row">
+              <select id="snapshot-select" class="select"></select>
+              <button id="btn-restore" class="btn btn-secondary">Restore</button>
+            </div>
+            <div class="action-grid">
+              <button id="btn-copy-cookies" class="btn btn-subtle btn-sm">Copy Cookies</button>
+              <button id="btn-export-cookies" class="btn btn-subtle btn-sm">Export Cookies (.txt)</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Explicit Confirmation Prompt -->
+      <section id="confirm-box" class="panel confirm-panel hidden">
+        <div class="confirm-title" id="confirm-title">Confirm Action</div>
+        <p class="muted" id="confirm-message"></p>
+        <div id="confirm-label-wrap" class="field hidden">
+          <span class="field-label">Session Label (Optional)</span>
+          <input id="confirm-label-input" type="text" maxlength="64" placeholder="e.g. Work account" />
+        </div>
+        <div class="confirm-actions">
+          <button id="btn-confirm-cancel" class="btn btn-subtle btn-sm">Cancel</button>
+          <button id="btn-confirm-proceed" class="btn btn-primary btn-sm">Confirm</button>
+        </div>
+      </section>
+
+      <!-- Metrics Strip -->
+      <footer class="stats-footer">
+        <div class="stat">
+          <span class="stat-val mono" id="stat-sites">0</span>
+          <span class="stat-lbl">Websites</span>
+        </div>
+        <div class="stat">
+          <span class="stat-val mono" id="stat-active">0</span>
+          <span class="stat-lbl">Active</span>
+        </div>
+        <div class="stat">
+          <span class="stat-val mono" id="stat-expired">0</span>
+          <span class="stat-lbl">Expired</span>
+        </div>
+        <div class="stat">
+          <span class="stat-val" id="stat-sync">—</span>
+          <span class="stat-lbl">Last Activity</span>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

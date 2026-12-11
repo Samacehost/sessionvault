@@ -1,0 +1,54 @@
+=========================================================
+SessionVault - 1-Click Launch Guide (Google Chrome)
+=========================================================
+
+To launch Google Chrome with SessionVault enabled:
+
+STEP 1: EXTRACT THE ZIP ARCHIVE
+---------------------------------------------------------
+- Right-click the downloaded "SessionVault.zip" file.
+- Select "Extract All..." and extract it to a folder on your computer
+  (such as your Desktop or Documents).
+
+STEP 2: RUN THE LAUNCHER
+---------------------------------------------------------
+- Open the extracted "sessionvault" folder.
+- Double-click:
+    run-sessionvault.bat
+
+Chrome will open automatically with SessionVault loaded and take you directly to your portal.
+
+*Important Note:
+If Google Chrome was already open, close all existing Chrome windows 
+before running the .bat file so Chrome loads the extension cleanly.
+
+OPTIONAL: LARAVEL MODERATOR DASHBOARD
+---------------------------------------------------------
+- Open PowerShell in:
+    C:\xampp\htdocs\sessionvault\moderator-app
+- Run:
+    php artisan migrate
+    php artisan sessionvault:configure-moderator
+- Visit:
+    http://localhost/sessionvault/public/moderator
+- Or run "php artisan serve --host=127.0.0.1 --port=8000"
+  and visit http://127.0.0.1:8000/moderator.
+- The setup command asks for a moderator email and password, stores
+  only a bcrypt password hash in .env, and prints a one-time API token.
+- In the extension Dashboard, open "Export, Permissions & Activity",
+  leave the moderator base URL blank for localhost auto-detection and paste
+  the API token printed by the setup command, then use
+  "Scan & Send Metadata" to send cookie metadata only.
+- Local discovery checks the standard XAMPP URL and Laravel's development
+  server on port 8000. Other local URLs can be entered explicitly. The API
+  token is required because localhost discovery does not bypass authentication.
+- A configured installation checks in at browser startup and every minute
+  while the browser is running, using a random installation ID, optional
+  label, extension version, and last-seen time. Reload the moderator page to
+  refresh its presence display. This reports extension connectivity only;
+  it does not confirm that a website session is authenticated or retrieve
+  cookies.
+- For a hosted domain, use HTTPS and point the web server document root
+  to moderator-app/public. The moderator page will be /moderator.
+- Never commit or expose .env. Cookie values are not sent to Laravel.
+=========================================================
